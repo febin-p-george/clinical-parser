@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Error — Clinical Auditor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg: #f5f3ef; --surface: #fff; --border: #d9d4ca; --ink: #1a1a18; --ink-2: #5a5750; --accent: #2d5a4e; --danger: #c0392b; }
+    body { background: var(--bg); font-family: 'DM Sans', sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; max-width: 480px; width: 100%; padding: 48px; text-align: center; }
+    h1 { font-family: 'Instrument Serif', serif; font-size: 24px; margin-bottom: 12px; color: var(--danger); }
+    p { font-size: 14px; color: var(--ink-2); margin-bottom: 28px; line-height: 1.6; }
+    a { display: inline-block; padding: 12px 28px; background: var(--accent); color: #fff; text-decoration: none; border-radius: 3px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Something went wrong</h1>
+    <p>{{ message }}</p>
+    <a href="/">Go back</a>
+  </div>
+</body>
+</html>

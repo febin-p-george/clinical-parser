@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Results — Clinical Auditor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f3ef;
+      --surface: #ffffff;
+      --border: #d9d4ca;
+      --ink: #1a1a18;
+      --ink-2: #5a5750;
+      --ink-3: #9a958e;
+      --accent: #2d5a4e;
+      --accent-light: #e8f0ee;
+      --mono: 'DM Mono', monospace;
+      --serif: 'Instrument Serif', serif;
+      --sans: 'DM Sans', sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+    }
+
+    body { display: flex; flex-direction: column; min-height: 100vh; }
+
+    header {
+      padding: 28px 48px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      background: var(--surface);
+    }
+
+    .logo { font-family: var(--serif); font-size: 22px; }
+    .logo em { font-style: italic; color: var(--accent); }
+    .tagline { font-size: 12px; font-family: var(--mono); color: var(--ink-3); letter-spacing: 0.05em; text-transform: uppercase; }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      width: 100%;
+      max-width: 520px;
+      padding: 48px;
+      text-align: center;
+    }
+
+    .check-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      color: var(--accent);
+    }
+
+    .card-title {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 400;
+      margin-bottom: 10px;
+    }
+
+    .card-sub {
+      font-size: 14px;
+      color: var(--ink-2);
+      margin-bottom: 36px;
+      line-height: 1.6;
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 32px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 3px;
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.15s;
+      margin-bottom: 16px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .btn-download:hover { opacity: 0.88; }
+
+    .btn-again {
+      display: inline-block;
+      padding: 12px 32px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: var(--surface);
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.15s, color 0.15s;
+      width: 100%;
+      text-align: center;
+    }
+
+    .btn-again:hover { border-color: var(--accent); color: var(--accent); }
+
+    .note {
+      margin-top: 20px;
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--ink-3);
+    }
+
+    footer {
+      padding: 20px 48px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--ink-3);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Clinical <em>Auditor</em></div>
+  <div class="tagline">Document Issue Parser</div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="check-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    </div>
+
+    <h1 class="card-title">Analysis Complete</h1>
+    <p class="card-sub">Your documents have been audited. Download the CSV report below — it contains all flagged issues across every file.</p>
+
+    <a class="btn-download" href="/download/{{ session_id }}/">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      Download extracted_issues.csv
+    </a>
+
+    <a class="btn-again" href="/">Audit more documents</a>
+
+    <p class="note">The download link is single-use and expires after download.</p>
+  </div>
+</main>
+
+<footer>Clinical Auditor &mdash; All documents are processed securely and not stored.</footer>
+
+</body>
+</html>

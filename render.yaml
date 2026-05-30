@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: clinical-auditor
+    env: python
+    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --noinput"
+    startCommand: "gunicorn clinical_parser.wsgi:application --bind 0.0.0.0:$PORT --workers 4 --timeout 300"
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: clinical_parser.settings
+      - key: GOOGLE_GENAI_USE_VERTEXAI
+        value: "FALSE"
+      - key: GOOGLE_API_KEY
+        sync: false          # You will paste this in the Render dashboard
+      - key: DJANGO_SECRET_KEY
+        generateValue: true  # Render auto-generates a secure secret

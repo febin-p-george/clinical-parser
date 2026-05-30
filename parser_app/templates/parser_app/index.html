@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Clinical Document Auditor</title>
+  {% load static %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f3ef;
+      --surface: #ffffff;
+      --border: #d9d4ca;
+      --border-active: #2d5a4e;
+      --ink: #1a1a18;
+      --ink-2: #5a5750;
+      --ink-3: #9a958e;
+      --accent: #2d5a4e;
+      --accent-light: #e8f0ee;
+      --danger: #c0392b;
+      --mono: 'DM Mono', monospace;
+      --serif: 'Instrument Serif', serif;
+      --sans: 'DM Sans', sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      padding: 28px 48px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      background: var(--surface);
+    }
+
+    .logo {
+      font-family: var(--serif);
+      font-size: 22px;
+      color: var(--ink);
+      letter-spacing: -0.3px;
+    }
+
+    .logo em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .tagline {
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--ink-3);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* ── Main ── */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      width: 100%;
+      max-width: 640px;
+      padding: 48px;
+    }
+
+    .card-title {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 400;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .card-sub {
+      font-size: 13px;
+      color: var(--ink-2);
+      margin-bottom: 36px;
+      line-height: 1.6;
+    }
+
+    /* ── Drop zone ── */
+    .drop-zone {
+      border: 1.5px dashed var(--border);
+      border-radius: 4px;
+      padding: 40px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.drag-over {
+      border-color: var(--border-active);
+      background: var(--accent-light);
+    }
+
+    .drop-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 14px;
+      color: var(--ink-3);
+    }
+
+    .drop-primary {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .drop-secondary {
+      font-size: 13px;
+      color: var(--ink-3);
+      line-height: 1.5;
+    }
+
+    /* Hidden inputs */
+    #fileInput, #folderInput { display: none; }
+
+    /* ── Selection buttons ── */
+    .select-btns {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .btn-select {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: var(--surface);
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .btn-select:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    /* ── File list ── */
+    #fileList {
+      display: none;
+      margin-bottom: 24px;
+    }
+
+    .file-list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .file-list-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-3);
+    }
+
+    .btn-clear {
+      font-size: 12px;
+      color: var(--danger);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: var(--sans);
+      padding: 0;
+    }
+
+    .file-items {
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .file-item:last-child { border-bottom: none; }
+
+    .file-item svg { flex-shrink: 0; color: var(--accent); }
+
+    .file-item-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .file-item-size {
+      color: var(--ink-3);
+      font-size: 11px;
+      font-family: var(--mono);
+      flex-shrink: 0;
+    }
+
+    /* ── Submit ── */
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 3px;
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-submit:not(:disabled):hover { opacity: 0.88; }
+
+    /* ── Progress ── */
+    #progress {
+      display: none;
+      margin-top: 24px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--ink-3);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-bg {
+      height: 3px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.4s ease;
+      animation: indeterminate 1.6s ease-in-out infinite;
+    }
+
+    @keyframes indeterminate {
+      0%   { width: 0%;   margin-left: 0%; }
+      50%  { width: 60%;  margin-left: 20%; }
+      100% { width: 0%;   margin-left: 100%; }
+    }
+
+    .progress-bar-fill.done {
+      animation: none;
+      width: 100%;
+    }
+
+    /* ── Error ── */
+    #errorMsg {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: #fdf0ef;
+      border: 1px solid #f5c6c2;
+      border-radius: 3px;
+      font-size: 13px;
+      color: var(--danger);
+    }
+
+    /* ── Footer ── */
+    footer {
+      padding: 20px 48px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--ink-3);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Clinical <em>Auditor</em></div>
+  <div class="tagline">Document Issue Parser</div>
+</header>
+
+<main>
+  <div class="card">
+    <h1 class="card-title">Upload Clinical Documents</h1>
+    <p class="card-sub">Select individual PDF files, multiple files, or an entire folder. The auditor will analyse each document and generate a single CSV report of all issues found.</p>
+
+    <!-- Drop zone -->
+    <div class="drop-zone" id="dropZone">
+      <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.338-2.32 5.25 5.25 0 0 1 1.15 10.09"/>
+      </svg>
+      <div class="drop-primary">Drag &amp; drop PDF files here</div>
+      <div class="drop-secondary">or use the buttons below to browse</div>
+    </div>
+
+    <!-- Hidden inputs -->
+    <input type="file" id="fileInput" accept=".pdf" multiple>
+    <input type="file" id="folderInput" webkitdirectory accept=".pdf" multiple>
+
+    <!-- Selection buttons -->
+    <div class="select-btns">
+      <button class="btn-select" onclick="document.getElementById('fileInput').click()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        Select Files
+      </button>
+      <button class="btn-select" onclick="document.getElementById('folderInput').click()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+        Select Folder
+      </button>
+    </div>
+
+    <!-- File list -->
+    <div id="fileList">
+      <div class="file-list-header">
+        <span class="file-list-label" id="fileCount">0 files selected</span>
+        <button class="btn-clear" onclick="clearFiles()">Clear all</button>
+      </div>
+      <div class="file-items" id="fileItems"></div>
+    </div>
+
+    <!-- Submit -->
+    <button class="btn-submit" id="submitBtn" disabled onclick="submitFiles()">
+      Analyse Documents
+    </button>
+
+    <!-- Progress -->
+    <div id="progress">
+      <div class="progress-label">
+        <span id="progressText">Processing...</span>
+        <span id="progressPct"></span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div id="errorMsg"></div>
+  </div>
+</main>
+
+<footer>Clinical Auditor &mdash; All documents are processed securely and not stored.</footer>
+
+<script>
+  let selectedFiles = [];
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function renderFileList() {
+    const list = document.getElementById('fileList');
+    const items = document.getElementById('fileItems');
+    const count = document.getElementById('fileCount');
+    const btn = document.getElementById('submitBtn');
+
+    if (selectedFiles.length === 0) {
+      list.style.display = 'none';
+      btn.disabled = true;
+      return;
+    }
+
+    list.style.display = 'block';
+    btn.disabled = false;
+    count.textContent = `${selectedFiles.length} file${selectedFiles.length > 1 ? 's' : ''} selected`;
+
+    items.innerHTML = selectedFiles.map(f => `
+      <div class="file-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <span class="file-item-name">${f.name}</span>
+        <span class="file-item-size">${formatSize(f.size)}</span>
+      </div>
+    `).join('');
+  }
+
+  function addFiles(fileList) {
+    const existing = new Set(selectedFiles.map(f => f.name + f.size));
+    const newFiles = Array.from(fileList).filter(f =>
+      f.name.toLowerCase().endsWith('.pdf') && !existing.has(f.name + f.size)
+    );
+    selectedFiles = [...selectedFiles, ...newFiles];
+    renderFileList();
+  }
+
+  function clearFiles() {
+    selectedFiles = [];
+    document.getElementById('fileInput').value = '';
+    document.getElementById('folderInput').value = '';
+    renderFileList();
+  }
+
+  // File input
+  document.getElementById('fileInput').addEventListener('change', e => addFiles(e.target.files));
+  document.getElementById('folderInput').addEventListener('change', e => addFiles(e.target.files));
+
+  // Drag and drop
+  const dropZone = document.getElementById('dropZone');
+
+  dropZone.addEventListener('dragover', e => {
+    e.preventDefault();
+    dropZone.classList.add('drag-over');
+  });
+
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    addFiles(e.dataTransfer.files);
+  });
+
+  dropZone.addEventListener('click', () => document.getElementById('fileInput').click());
+
+  // Submit
+  async function submitFiles() {
+    if (selectedFiles.length === 0) return;
+
+    const submitBtn = document.getElementById('submitBtn');
+    const progress = document.getElementById('progress');
+    const progressText = document.getElementById('progressText');
+    const progressFill = document.getElementById('progressFill');
+    const errorMsg = document.getElementById('errorMsg');
+
+    submitBtn.disabled = true;
+    errorMsg.style.display = 'none';
+    progress.style.display = 'block';
+    progressText.textContent = `Uploading ${selectedFiles.length} file(s)...`;
+
+    const formData = new FormData();
+    selectedFiles.forEach(f => formData.append('pdfs', f));
+
+    try {
+      const resp = await fetch('/upload/', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await resp.json();
+
+      if (!resp.ok) {
+        throw new Error(data.error || 'Upload failed.');
+      }
+
+      progressFill.classList.add('done');
+      progressText.textContent = `Done! ${data.file_count} file(s) processed, ${data.total_issues} issue(s) found.`;
+
+      setTimeout(() => {
+        window.location.href = `/result/${data.session_id}/`;
+      }, 1000);
+
+    } catch (err) {
+      progress.style.display = 'none';
+      submitBtn.disabled = false;
+      errorMsg.style.display = 'block';
+      errorMsg.textContent = err.message || 'An unexpected error occurred.';
+    }
+  }
+</script>
+</body>
+</html>
